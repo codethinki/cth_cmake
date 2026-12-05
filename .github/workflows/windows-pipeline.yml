@@ -26,7 +26,13 @@ jobs:
         with:
           compiler: ${{ inputs.compiler }}
 
-      - uses: ./.github/actions/setup-vcpkg-cache
+      # - vcpkg packages, one cache per job: parallel jobs cannot save the same key
+      # - vcpkg comes from the runner image: a new image can change the hashes, then vcpkg builds the packages once
+      - uses: actions/cache@v6
+        with:
+          path: .vcpkg_cache
+          key: vcpkg-windows-${{ inputs.compiler }}-${{ github.run_id }}
+          restore-keys: vcpkg-windows-${{ inputs.compiler }}-
 
       - name: Build basic
         uses: ./.github/actions/build-example
