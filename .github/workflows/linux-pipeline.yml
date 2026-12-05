@@ -45,11 +45,14 @@ jobs:
 
       # - vcpkg packages, one cache per job: parallel jobs cannot save the same key
       # - vcpkg comes from the runner image: a new image can change the hashes, then vcpkg builds the packages once
-      - uses: actions/cache@v6
+      - name: Restore vcpkg cache
+        id: vcpkg
+        uses: ./.github/actions/restore-cache
         with:
           path: .vcpkg_cache
           key: vcpkg-linux-${{ inputs.compiler }}-${{ github.run_id }}
           restore-keys: vcpkg-linux-${{ inputs.compiler }}-
+          global-tag: vcpkg-linux-${{ inputs.compiler }}
 
       - name: Build basic
         uses: ./.github/actions/build-example
@@ -74,3 +77,11 @@ jobs:
         with:
           example: modules
           preset: ci_linux_${{ inputs.compiler }}
+
+      - name: Save vcpkg cache
+        if: always()
+        uses: ./.github/actions/save-cache
+        with:
+          path: .vcpkg_cache
+          key: ${{ steps.vcpkg.outputs.primary-key }}
+          global-tag: vcpkg-linux-${{ inputs.compiler }}
